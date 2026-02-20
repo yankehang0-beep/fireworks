@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大年初五 · 迎财神 🧨</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0012;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    cursor: crosshair;
+    font-family: 'ZCOOL KuaiLe', cursive;
+    user-select: none;
+  }
+
+  canvas#fireworksCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+  }
+
+  .sky {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: radial-gradient(ellipse at 50% 100%, #1a0a2e 0%, #0a0012 50%, #050008 100%);
+    z-index: 0;
+  }
+
+  .stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+
+  .ground {
+    position: fixed; bottom: 0; left: 0;
+    width: 100%; height: 120px;
+    z-index: 2; pointer-events: none;
+  }
+
+  .title-area {
+    position: fixed; top: 20px; width: 100%;
+    text-align: center; z-index: 10; pointer-events: none;
+  }
+
+  .title-main {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: clamp(32px, 6vw, 64px);
+    color: #ffd700;
+    text-shadow: 0 0 20px rgba(255,215,0,0.8), 0 0 40px rgba(255,100,0,0.5), 0 2px 4px rgba(0,0,0,0.8);
+    letter-spacing: 8px;
+    animation: titleGlow 2s ease-in-out infinite alternate;
+  }
+
+  .title-sub {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: clamp(14px, 2.5vw, 22px);
+    color: #ff6b6b;
+    margin-top: 6px;
+    text-shadow: 0 0 10px rgba(255,107,107,0.6);
+    opacity: 0.9;
+  }
+
+  @keyframes titleGlow {
+    0% { text-shadow: 0 0 20px rgba(255,215,0,0.8), 0 0 40px rgba(255,100,0,0.5); }
+    100% { text-shadow: 0 0 30px rgba(255,215,0,1), 0 0 60px rgba(255,100,0,0.8), 0 0 80px rgba(255,50,0,0.3); }
+  }
+
+  .panel {
+    position: fixed; bottom: 20px; left: 50%;
+    transform: translateX(-50%); z-index: 10;
+    display: flex; gap: 10px; flex-wrap: wrap;
+    justify-content: center; max-width: 95vw;
+  }
+
+  .cracker-btn {
+    background: rgba(180,20,20,0.85);
+    border: 2px solid #ffd700;
+    border-radius: 12px;
+    padding: 8px 16px;
+    color: #ffd700;
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: clamp(13px, 2vw, 16px);
+    cursor: pointer;
+    transition: all 0.2s;
+    backdrop-filter: blur(8px);
+    white-space: nowrap;
+  }
+
+  .cracker-btn:hover {
+    background: rgba(220,40,40,0.95);
+    transform: scale(1.08);
+    box-shadow: 0 0 20px rgba(255,215,0,0.6);
+  }
+
+  .cracker-btn:active { transform: scale(0.95); }
+  .cracker-btn .icon { margin-right: 4px; font-style: normal; }
+
+  .combo {
+    position: fixed; top: 100px; right: 20px;
+    z-index: 10; color: #ffd700; font-size: 18px;
+    text-shadow: 0 0 10px rgba(255,215,0,0.6);
+    pointer-events: none; text-align: right;
+  }
+
+  .combo-count {
+    font-size: 36px;
+    font-family: 'Ma Shan Zheng', cursive;
+  }
+
+  .float-text {
+    position: fixed; z-index: 15; pointer-events: none;
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 28px; color: #ffd700;
+    text-shadow: 0 0 15px rgba(255,215,0,0.8), 0 2px 4px rgba(0,0,0,0.5);
+    animation: floatUp 2s ease-out forwards;
+    white-space: nowrap;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    50% { opacity: 1; transform: translateY(-40px) scale(1.2); }
+    100% { opacity: 0; transform: translateY(-100px) scale(0.8); }
+  }
+
+  .shake { animation: screenShake 0.3s ease-out; }
+
+  @keyframes screenShake {
+    0%, 100% { transform: translate(0); }
+    20% { transform: translate(-3px, 2px); }
+    40% { transform: translate(3px, -2px); }
+    60% { transform: translate(-2px, 3px); }
+    80% { transform: translate(2px, -1px); }
+  }
+
+  .hint {
+    position: fixed; bottom: 80px; width: 100%;
+    text-align: center; z-index: 10;
+    color: rgba(255,200,200,0.6); font-size: 14px;
+    pointer-events: none;
+    animation: hintFade 5s ease-out forwards;
+  }
+
+  @keyframes hintFade {
+    0%, 60% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* Sound toggle */
+  .sound-toggle {
+    position: fixed; top: 20px; right: 20px;
+    z-index: 20; background: rgba(180,20,20,0.7);
+    border: 2px solid #ffd700; border-radius: 50%;
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 20px;
+    transition: all 0.2s;
+    backdrop-filter: blur(8px);
+  }
+
+  .sound-toggle:hover {
+    background: rgba(220,40,40,0.9);
+    box-shadow: 0 0 15px rgba(255,215,0,0.5);
+  }
+
+  .sound-toggle.muted { opacity: 0.5; }
+</style>
+</head>
+<body>
+
+<div class="sky"></div>
+<canvas id="starsCanvas" class="stars"></canvas>
+<canvas id="fireworksCanvas"></canvas>
+<canvas id="groundCanvas" class="ground"></canvas>
+
+<div class="title-area">
+  <div class="title-main">大年初五 · 迎财神</div>
+  <div class="title-sub">✨ 恭喜发财 · 噼里啪啦 · 财源广进 ✨</div>
+</div>
+
+<div class="sound-toggle" id="soundToggle" onclick="toggleSound()">🔊</div>
+
+<div class="combo">
+  <div>已放烟花</div>
+  <div class="combo-count" id="comboCount">0</div>
+  <div>发</div>
+</div>
+
+<div class="hint">🔊 点击页面任意位置开启声音 · 👆 点天空放烟花 · 下方按钮选花样 👇</div>
+
+<div class="panel">
+  <button class="cracker-btn" onclick="launchType('peony')"><i class="icon">🌸</i>牡丹花</button>
+  <button class="cracker-btn" onclick="launchType('chrysanthemum')"><i class="icon">🏵️</i>菊花弹</button>
+  <button class="cracker-btn" onclick="launchType('willow')"><i class="icon">🌿</i>垂柳</button>
+  <button class="cracker-btn" onclick="launchType('crossette')"><i class="icon">✳️</i>交叉星</button>
+  <button class="cracker-btn" onclick="launchType('ring')"><i class="icon">💫</i>光环</button>
+  <button class="cracker-btn" onclick="launchType('heart')"><i class="icon">❤️</i>爱心</button>
+  <button class="cracker-btn" onclick="launchCrackers()"><i class="icon">🧨</i>鞭炮串</button>
+  <button class="cracker-btn" onclick="launchBarrage()"><i class="icon">🎆</i>齐放！</button>
+  <button class="cracker-btn" onclick="launchWealth()"><i class="icon">🧧</i>财神驾到</button>
+</div>
+
+<script>
+// ======================== AUDIO ENGINE ========================
+class FireworkAudio {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+    this.initialized = false;
+    this.masterGain = null;
+  }
+
+  init() {
+    if (this.initialized) return;
+    try {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = 0.4;
+      this.masterGain.connect(this.ctx.destination);
+      this.initialized = true;
+    } catch(e) { console.warn('Audio not available'); }
+  }
+
+  resume() {
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  get now() { return this.ctx ? this.ctx.currentTime : 0; }
+
+  // Noise buffer generator
+  noiseBuffer(duration, sampleRate) {
+    sampleRate = sampleRate || this.ctx.sampleRate;
+    const length = duration * sampleRate;
+    const buffer = this.ctx.createBuffer(1, length, sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    return buffer;
+  }
+
+  // ---- SOUND: Rocket launch (whoosh) ----
+  playLaunch() {
+    if (!this.initialized || this.muted) return;
+    const t = this.now;
+
+    // Filtered noise whoosh
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = this.noiseBuffer(0.8);
+    const bandpass = this.ctx.createBiquadFilter();
+    bandpass.type = 'bandpass';
+    bandpass.frequency.setValueAtTime(800, t);
+    bandpass.frequency.exponentialRampToValueAtTime(2500, t + 0.6);
+    bandpass.Q.value = 2;
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.08, t + 0.05);
+    gain.gain.linearRampToValueAtTime(0.15, t + 0.3);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
+
+    noise.connect(bandpass);
+    bandpass.connect(gain);
+    gain.connect(this.masterGain);
+    noise.start(t);
+    noise.stop(t + 0.8);
+
+    // Rising tone
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(200, t);
+    osc.frequency.exponentialRampToValueAtTime(1200, t + 0.6);
+    const oscGain = this.ctx.createGain();
+    oscGain.gain.setValueAtTime(0.03, t);
+    oscGain.gain.linearRampToValueAtTime(0.06, t + 0.3);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+    osc.connect(oscGain);
+    oscGain.connect(this.masterGain);
+    osc.start(t);
+    osc.stop(t + 0.7);
+  }
+
+  // ---- SOUND: Big boom (peony/chrysanthemum) ----
+  playBoom(pitch) {
+    if (!this.initialized || this.muted) return;
+    const t = this.now;
+    pitch = pitch || 1;
+
+    // Impact thump
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(150 * pitch, t);
+    osc.frequency.exponentialRampToValueAtTime(40, t + 0.3);
+    const oscGain = this.ctx.createGain();
+    oscGain.gain.setValueAtTime(0.5, t);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+    osc.connect(oscGain);
+    oscGain.connect(this.masterGain);
+    osc.start(t);
+    osc.stop(t + 0.5);
+
+    // Noise burst
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = this.noiseBuffer(1.2);
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(5000 * pitch, t);
+    lp.frequency.exponentialRampToValueAtTime(200, t + 1.0);
+    const nGain = this.ctx.createGain();
+    nGain.gain.setValueAtTime(0.35, t);
+    nGain.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
+    noise.connect(lp);
+    lp.connect(nGain);
+    nGain.connect(this.masterGain);
+    noise.start(t);
+    noise.stop(t + 1.2);
+  }
+
+  // ---- SOUND: Crackle/sparkle (willow, crossette) ----
+  playCrackle() {
+    if (!this.initialized || this.muted) return;
+    const t = this.now;
+
+    for (let i = 0; i < 8; i++) {
+      const delay = Math.random() * 0.4;
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = this.noiseBuffer(0.08);
+      const hp = this.ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 3000 + Math.random() * 4000;
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0, t + delay);
+      gain.gain.linearRampToValueAtTime(0.15 + Math.random() * 0.15, t + delay + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + delay + 0.08);
+      noise.connect(hp);
+      hp.connect(gain);
+      gain.connect(this.masterGain);
+      noise.start(t + delay);
+      noise.stop(t + delay + 0.1);
+    }
+  }
+
+  // ---- SOUND: Shimmer / twinkle (ring, heart) ----
+  playShimmer() {
+    if (!this.initialized || this.muted) return;
+    const t = this.now;
+
+    // Soft tonal shimmer
+    const freqs = [523, 659, 784, 1047, 1319]; // C5, E5, G5, C6, E6
+    freqs.forEach((f, i) => {
+      const osc = this.ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = f * (0.98 + Math.random() * 0.04);
+      const gain = this.ctx.createGain();
+      const d = i * 0.06;
+      gain.gain.setValueAtTime(0, t + d);
+      gain.gain.linearRampToValueAtTime(0.06, t + d + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + d + 0.8);
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t + d);
+      osc.stop(t + d + 0.9);
+    });
+
+    // Soft noise wash
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = this.noiseBuffer(1.0);
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 6000;
+    bp.Q.value = 1;
+    const nGain = this.ctx.createGain();
+    nGain.gain.setValueAtTime(0.06, t);
+    nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
+    noise.connect(bp);
+    bp.connect(nGain);
+    nGain.connect(this.masterGain);
+    noise.start(t);
+    noise.stop(t + 1.0);
+  }
+
+  // ---- SOUND: Firecracker pop ----
+  playPop() {
+    if (!this.initialized || this.muted) return;
+    const t = this.now;
+
+    // Sharp attack noise
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = this.noiseBuffer(0.06);
+    const hp = this.ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 1500 + Math.random() * 2000;
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.4, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+    noise.connect(hp);
+    hp.connect(gain);
+    gain.connect(this.masterGain);
+    noise.start(t);
+    noise.stop(t + 0.07);
+
+    // Tiny thump
+    const osc = this.ctx.createOscillator();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(400 + Math.random() * 300, t);
+    osc.frequency.exponentialRampToValueAtTime(80, t + 0.04);
+    const oGain = this.ctx.createGain();
+    oGain.gain.setValueAtTime(0.15, t);
+    oGain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    osc.connect(oGain);
+    oGain.connect(this.masterGain);
+    osc.start(t);
+    osc.stop(t + 0.06);
+  }
+
+  // ---- SOUND: Gong / chime for 财神驾到 ----
+  playGong() {
+    if (!this.initialized || this.muted) return;
+    const t = this.now;
+
+    // Low resonant hit
+    const osc1 = this.ctx.createOscillator();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(120, t);
+    osc1.frequency.exponentialRampToValueAtTime(90, t + 2);
+    const g1 = this.ctx.createGain();
+    g1.gain.setValueAtTime(0.4, t);
+    g1.gain.exponentialRampToValueAtTime(0.001, t + 2.5);
+    osc1.connect(g1);
+    g1.connect(this.masterGain);
+    osc1.start(t);
+    osc1.stop(t + 2.5);
+
+    // Metallic overtone
+    const osc2 = this.ctx.createOscillator();
+    osc2.type = 'sine';
+    osc2.frequency.value = 340;
+    const g2 = this.ctx.createGain();
+    g2.gain.setValueAtTime(0.15, t);
+    g2.gain.exponentialRampToValueAtTime(0.001, t + 1.8);
+    osc2.connect(g2);
+    g2.connect(this.masterGain);
+    osc2.start(t);
+    osc2.stop(t + 2);
+
+    // High shimmer
+    const osc3 = this.ctx.createOscillator();
+    osc3.type = 'sine';
+    osc3.frequency.value = 680;
+    const g3 = this.ctx.createGain();
+    g3.gain.setValueAtTime(0.08, t);
+    g3.gain.exponentialRampToValueAtTime(0.001, t + 1.5);
+    osc3.connect(g3);
+    g3.connect(this.masterGain);
+    osc3.start(t);
+    osc3.stop(t + 1.5);
+
+    // Attack noise
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = this.noiseBuffer(0.15);
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 3000;
+    const nGain = this.ctx.createGain();
+    nGain.gain.setValueAtTime(0.3, t);
+    nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+    noise.connect(lp);
+    lp.connect(nGain);
+    nGain.connect(this.masterGain);
+    noise.start(t);
+    noise.stop(t + 0.2);
+  }
+
+  // Map firework type to sound
+  playForType(type) {
+    switch(type) {
+      case 'peony':
+        this.playBoom(1.0);
+        break;
+      case 'chrysanthemum':
+        this.playBoom(0.8);
+        setTimeout(() => this.playCrackle(), 150);
+        break;
+      case 'willow':
+        this.playBoom(0.6);
+        setTimeout(() => this.playCrackle(), 100);
+        setTimeout(() => this.playCrackle(), 400);
+        break;
+      case 'crossette':
+        this.playBoom(1.2);
+        setTimeout(() => this.playCrackle(), 300);
+        setTimeout(() => this.playCrackle(), 500);
+        break;
+      case 'ring':
+        this.playShimmer();
+        this.playBoom(0.7);
+        break;
+      case 'heart':
+        this.playShimmer();
+        break;
+      default:
+        this.playBoom(1.0);
+    }
+  }
+
+  toggle() {
+    this.muted = !this.muted;
+    if (this.masterGain) {
+      this.masterGain.gain.value = this.muted ? 0 : 0.4;
+    }
+    return this.muted;
+  }
+}
+
+const audio = new FireworkAudio();
+
+// Init audio on first interaction
+document.addEventListener('click', () => {
+  audio.init();
+  audio.resume();
+}, { once: false });
+
+function toggleSound() {
+  audio.init();
+  const muted = audio.toggle();
+  document.getElementById('soundToggle').textContent = muted ? '🔇' : '🔊';
+  document.getElementById('soundToggle').classList.toggle('muted', muted);
+}
+
+// ======================== CANVAS SETUP ========================
+const canvas = document.getElementById('fireworksCanvas');
+const ctx = canvas.getContext('2d');
+const starsCanvas = document.getElementById('starsCanvas');
+const starsCtx = starsCanvas.getContext('2d');
+const groundCanvas = document.getElementById('groundCanvas');
+const groundCtx = groundCanvas.getContext('2d');
+
+let W, H;
+function resize() {
+  W = canvas.width = starsCanvas.width = window.innerWidth;
+  H = canvas.height = starsCanvas.height = window.innerHeight;
+  groundCanvas.width = W;
+  groundCanvas.height = 120;
+  drawStars();
+  drawGround();
+}
+window.addEventListener('resize', resize);
+resize();
+
+function drawStars() {
+  starsCtx.clearRect(0, 0, W, H);
+  for (let i = 0; i < 200; i++) {
+    const x = Math.random() * W;
+    const y = Math.random() * H * 0.7;
+    const r = Math.random() * 1.5;
+    const a = Math.random() * 0.8 + 0.2;
+    starsCtx.beginPath();
+    starsCtx.arc(x, y, r, 0, Math.PI * 2);
+    starsCtx.fillStyle = `rgba(255,255,240,${a})`;
+    starsCtx.fill();
+  }
+}
+
+function drawGround() {
+  const gc = groundCtx;
+  const gw = groundCanvas.width;
+  const gh = groundCanvas.height;
+  gc.clearRect(0, 0, gw, gh);
+  gc.fillStyle = '#0d0015';
+  let bx = 0;
+  while (bx < gw) {
+    const bw = 20 + Math.random() * 60;
+    const bh = 30 + Math.random() * 70;
+    gc.fillRect(bx, gh - bh, bw, bh);
+    // Windows
+    for (let wy = gh - bh + 8; wy < gh - 5; wy += 12) {
+      for (let wx = bx + 5; wx < bx + bw - 5; wx += 10) {
+        if (Math.random() > 0.4) {
+          gc.fillStyle = `rgba(255,${180+Math.random()*50},50,${Math.random()*0.5+0.2})`;
+          gc.fillRect(wx, wy, 5, 7);
+        }
+      }
+    }
+    gc.fillStyle = '#0d0015';
+    bx += bw + Math.random() * 10;
+  }
+}
+
+// ======================== PARTICLE SYSTEM ========================
+let particles = [];
+let rockets = [];
+let comboCount = 0;
+let selectedType = null;
+
+const blessings = [
+  '恭喜发财','财源广进','日进斗金','招财进宝',
+  '财运亨通','金玉满堂','富贵吉祥','年年有余',
+  '大吉大利','万事如意','福星高照','紫气东来',
+  '鸿运当头','吉祥如意','步步高升','心想事成'
+];
+
+const palettes = {
+  red:    ['#ff1744','#ff5252','#ff8a80','#ff6e6e','#ff4081'],
+  gold:   ['#ffd700','#ffab00','#ffe57f','#ffc107','#ff8f00'],
+  blue:   ['#448aff','#42a5f5','#80d8ff','#82b1ff','#40c4ff'],
+  green:  ['#69f0ae','#00e676','#76ff03','#b2ff59','#00c853'],
+  purple: ['#e040fb','#d500f9','#ea80fc','#ce93d8','#aa00ff'],
+  pink:   ['#ff80ab','#ff4081','#f48fb1','#f06292','#e91e63'],
+  white:  ['#ffffff','#e0e0e0','#f5f5f5','#eeeeee','#fafafa'],
+  mixed:  ['#ff1744','#ffd700','#448aff','#69f0ae','#e040fb','#ff80ab'],
+};
+
+function randPalette() {
+  const keys = Object.keys(palettes);
+  return palettes[keys[Math.floor(Math.random() * keys.length)]];
+}
+function randFromArr(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+// ======================== FIREWORK CREATORS ========================
+function createPeony(x, y, palette) {
+  const count = 120 + Math.random() * 80;
+  const p = palette || randPalette();
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1.5 + Math.random() * 4;
+    particles.push({
+      x, y, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed,
+      life: 80+Math.random()*40, maxLife: 120,
+      size: 2+Math.random()*2, color: randFromArr(p),
+      type:'peony', gravity:0.015, friction:0.985,
+      trail:[], sparkle: Math.random()>0.7
+    });
+  }
+}
+
+function createChrysanthemum(x, y, palette) {
+  const p = palette || randPalette();
+  for (let i = 0; i < 200; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 2 + Math.random() * 3;
+    particles.push({
+      x, y, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed,
+      life: 100+Math.random()*60, maxLife: 160, size: 1.5,
+      color: randFromArr(p), type:'chrysanthemum',
+      gravity:0.008, friction:0.992, trail:[], trailLength:12
+    });
+  }
+}
+
+function createWillow(x, y, palette) {
+  const p = palette || palettes.gold;
+  for (let i = 0; i < 150; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1 + Math.random() * 3.5;
+    particles.push({
+      x, y, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed,
+      life: 150+Math.random()*80, maxLife: 230, size: 1.2,
+      color: randFromArr(p), type:'willow',
+      gravity:0.035, friction:0.990, trail:[], trailLength:20
+    });
+  }
+}
+
+function createCrossette(x, y, palette) {
+  const p = palette || randPalette();
+  const arms = 6 + Math.floor(Math.random() * 6);
+  for (let i = 0; i < arms; i++) {
+    const angle = (i/arms)*Math.PI*2;
+    const speed = 4;
+    particles.push({
+      x, y, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed,
+      life: 30, maxLife: 30, size: 3,
+      color: randFromArr(p), type:'crossette',
+      gravity:0.01, friction:0.98, trail:[], trailLength:8,
+      onDeath: () => {
+        const nx = x + Math.cos(angle)*speed*25;
+        const ny = y + Math.sin(angle)*speed*25;
+        createMiniPeony(nx, ny, p);
+      }
+    });
+  }
+}
+
+function createMiniPeony(x, y, palette) {
+  for (let i = 0; i < 20; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 0.5 + Math.random() * 2;
+    particles.push({
+      x, y, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed,
+      life: 40+Math.random()*30, maxLife: 70, size: 1.5,
+      color: randFromArr(palette), type:'peony',
+      gravity:0.02, friction:0.98, trail:[]
+    });
+  }
+}
+
+function createRing(x, y, palette) {
+  const p = palette || randPalette();
+  for (let i = 0; i < 80; i++) {
+    const angle = (i/80)*Math.PI*2;
+    particles.push({
+      x, y, vx: Math.cos(angle)*3, vy: Math.sin(angle)*3,
+      life: 60+Math.random()*30, maxLife: 90, size: 2.5,
+      color: randFromArr(p), type:'ring',
+      gravity:0.012, friction:0.988, trail:[], trailLength:6
+    });
+  }
+  for (let i = 0; i < 30; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 0.5 + Math.random();
+    particles.push({
+      x, y, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed,
+      life: 40+Math.random()*20, maxLife: 60, size: 1,
+      color:'#fff', type:'peony',
+      gravity:0.01, friction:0.99, trail:[], sparkle:true
+    });
+  }
+}
+
+function createHeart(x, y, palette) {
+  const p = palette || palettes.pink;
+  for (let i = 0; i < 120; i++) {
+    const t = (i/120)*Math.PI*2;
+    const hx = 16*Math.pow(Math.sin(t),3);
+    const hy = -(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+    const scale = 0.2;
+    const spread = 0.3+Math.random()*0.3;
+    particles.push({
+      x, y, vx: hx*scale*spread, vy: hy*scale*spread,
+      life: 80+Math.random()*40, maxLife: 120, size: 2,
+      color: randFromArr(p), type:'heart',
+      gravity:0.01, friction:0.988, trail:[], trailLength:8
+    });
+  }
+}
+
+function createCrackerParticles(x, y) {
+  for (let i = 0; i < 15; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1 + Math.random() * 3;
+    particles.push({
+      x, y, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed,
+      life: 15+Math.random()*15, maxLife: 30,
+      size: 1.5+Math.random(),
+      color: randFromArr(['#ff1744','#ffd700','#ff6f00','#ffab00','#ffffff']),
+      type:'cracker', gravity:0.05, friction:0.96, trail:[]
+    });
+  }
+}
+
+// ======================== ROCKET ========================
+function launchRocket(targetX, targetY, type, palette) {
+  const startX = targetX + (Math.random()-0.5)*100;
+  rockets.push({
+    x: startX, y: H,
+    targetX, targetY,
+    speed: 6+Math.random()*3,
+    type: type||'peony',
+    palette, trail:[], life: 200
+  });
+  audio.playLaunch();
+}
+
+// ======================== BUTTON HANDLERS ========================
+function launchType(type) {
+  selectedType = type;
+  const x = W*0.2+Math.random()*W*0.6;
+  const y = H*0.15+Math.random()*H*0.35;
+  launchRocket(x, y, type);
+  addCombo();
+}
+
+function launchCrackers() {
+  selectedType = 'crackers';
+  const baseX = W*0.3+Math.random()*W*0.4;
+  const baseY = H*0.5;
+  let delay = 0;
+  for (let i = 0; i < 30; i++) {
+    setTimeout(() => {
+      const cx = baseX + (Math.random()-0.5)*80;
+      const cy = baseY + i*4 - 60 + (Math.random()-0.5)*20;
+      createCrackerParticles(cx, cy);
+      audio.playPop();
+      screenFlash('#ff4400', 0.05);
+    }, delay);
+    delay += 50 + Math.random()*30;
+  }
+  addCombo();
+  shakeScreen();
+  showBlessing(baseX, baseY - 100);
+}
+
+function launchBarrage() {
+  const types = ['peony','chrysanthemum','willow','crossette','ring','heart'];
+  for (let i = 0; i < 8; i++) {
+    setTimeout(() => {
+      const x = W*0.1+Math.random()*W*0.8;
+      const y = H*0.1+Math.random()*H*0.35;
+      launchRocket(x, y, types[Math.floor(Math.random()*types.length)]);
+      addCombo();
+    }, i * 200);
+  }
+  shakeScreen();
+}
+
+function launchWealth() {
+  const cx = W/2;
+  const cy = H*0.3;
+
+  // Gong!
+  audio.playGong();
+
+  setTimeout(() => {
+    launchRocket(cx, cy, 'heart', palettes.gold);
+    addCombo();
+  }, 0);
+
+  for (let i = 0; i < 4; i++) {
+    setTimeout(() => {
+      const angle = (i/4)*Math.PI*2 - Math.PI/2;
+      launchRocket(cx+Math.cos(angle)*200, cy+Math.sin(angle)*120, 'ring', palettes.red);
+      addCombo();
+    }, 400+i*300);
+  }
+
+  for (let i = 0; i < 3; i++) {
+    setTimeout(() => {
+      launchRocket(cx+(Math.random()-0.5)*400, cy+(Math.random()-0.5)*150, 'peony', palettes.gold);
+      addCombo();
+    }, 1600+i*250);
+  }
+
+  setTimeout(() => {
+    showBlessing(cx, cy-60, '💰 财神驾到 💰', true);
+    screenFlash('#ffd700', 0.15);
+    shakeScreen();
+  }, 800);
+
+  setTimeout(() => {
+    for (let i = 0; i < 20; i++) {
+      setTimeout(() => {
+        createCrackerParticles(cx+(Math.random()-0.5)*W*0.6, H*0.5+(Math.random()-0.5)*100);
+        audio.playPop();
+      }, i * 40);
+    }
+  }, 2000);
+}
+
+// ======================== CLICK ========================
+canvas.addEventListener('click', (e) => {
+  if (e.clientY > H - 140) return;
+  const type = selectedType || ['peony','chrysanthemum','willow','crossette','ring','heart'][Math.floor(Math.random()*6)];
+  launchRocket(e.clientX, e.clientY, type);
+  addCombo();
+});
+
+// ======================== EFFECTS ========================
+function addCombo() {
+  comboCount++;
+  document.getElementById('comboCount').textContent = comboCount;
+}
+
+function showBlessing(x, y, text, big) {
+  const el = document.createElement('div');
+  el.className = 'float-text';
+  el.textContent = text || randFromArr(blessings);
+  el.style.left = x+'px';
+  el.style.top = y+'px';
+  if (big) { el.style.fontSize = '48px'; el.style.color = '#ffd700'; }
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2000);
+}
+
+function screenFlash(color, alpha) {
+  ctx.fillStyle = color;
+  ctx.globalAlpha = alpha;
+  ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = 1;
+}
+
+function shakeScreen() {
+  document.body.classList.add('shake');
+  setTimeout(() => document.body.classList.remove('shake'), 300);
+}
+
+// ======================== RENDER LOOP ========================
+function update() {
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = 'rgba(10,0,18,0.15)';
+  ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'lighter';
+
+  // Rockets
+  for (let i = rockets.length-1; i >= 0; i--) {
+    const r = rockets[i];
+    const dx = r.targetX-r.x;
+    const dy = r.targetY-r.y;
+    const dist = Math.sqrt(dx*dx+dy*dy);
+
+    if (dist < 10 || r.life-- <= 0) {
+      const creators = {
+        peony:createPeony, chrysanthemum:createChrysanthemum,
+        willow:createWillow, crossette:createCrossette,
+        ring:createRing, heart:createHeart
+      };
+      (creators[r.type]||createPeony)(r.x, r.y, r.palette);
+      audio.playForType(r.type);
+      screenFlash('#fff', 0.03);
+      showBlessing(r.x, r.y-40);
+      rockets.splice(i, 1);
+      continue;
+    }
+
+    const angle = Math.atan2(dy, dx);
+    r.x += Math.cos(angle)*r.speed;
+    r.y += Math.sin(angle)*r.speed;
+
+    r.trail.push({x:r.x, y:r.y});
+    if (r.trail.length > 15) r.trail.shift();
+
+    for (let j = 0; j < r.trail.length; j++) {
+      const alpha = j/r.trail.length;
+      ctx.beginPath();
+      ctx.arc(r.trail[j].x, r.trail[j].y, 1.5*alpha, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(255,200,100,${alpha*0.8})`;
+      ctx.fill();
+    }
+
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, 2.5, 0, Math.PI*2);
+    ctx.fillStyle = '#ffe0a0';
+    ctx.fill();
+
+    if (Math.random() > 0.5) {
+      particles.push({
+        x: r.x+(Math.random()-0.5)*4, y: r.y+(Math.random()-0.5)*4,
+        vx: (Math.random()-0.5)*0.5, vy: Math.random()*0.5+0.5,
+        life: 10+Math.random()*10, maxLife: 20, size: 1,
+        color:'#ffd700', type:'spark', gravity:0.03, friction:0.98, trail:[]
+      });
+    }
+  }
+
+  // Particles
+  for (let i = particles.length-1; i >= 0; i--) {
+    const p = particles[i];
+    p.life--;
+    if (p.life <= 0) {
+      if (p.onDeath) p.onDeath();
+      particles.splice(i, 1);
+      continue;
+    }
+    p.vx *= p.friction;
+    p.vy *= p.friction;
+    p.vy += p.gravity;
+    p.x += p.vx;
+    p.y += p.vy;
+
+    if (p.trailLength) {
+      p.trail.push({x:p.x, y:p.y});
+      if (p.trail.length > (p.trailLength||8)) p.trail.shift();
+    }
+
+    const alpha = p.life/p.maxLife;
+
+    if (p.trail.length > 1) {
+      for (let j = 0; j < p.trail.length-1; j++) {
+        const ta = (j/p.trail.length)*alpha*0.5;
+        ctx.beginPath();
+        ctx.moveTo(p.trail[j].x, p.trail[j].y);
+        ctx.lineTo(p.trail[j+1].x, p.trail[j+1].y);
+        ctx.strokeStyle = p.color;
+        ctx.globalAlpha = ta;
+        ctx.lineWidth = p.size*0.6;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size*alpha, 0, Math.PI*2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = alpha;
+    ctx.fill();
+
+    if (p.sparkle && Math.random() > 0.7) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size*2*alpha, 0, Math.PI*2);
+      ctx.fillStyle = '#fff';
+      ctx.globalAlpha = alpha*0.5*Math.random();
+      ctx.fill();
+    }
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size*3*alpha, 0, Math.PI*2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = alpha*0.1;
+    ctx.fill();
+
+    ctx.globalAlpha = 1;
+  }
+
+  requestAnimationFrame(update);
+}
+
+update();
+
+// Auto fireworks on load
+setTimeout(() => { launchRocket(W*0.3, H*0.25, 'peony', palettes.red); addCombo(); }, 500);
+setTimeout(() => { launchRocket(W*0.7, H*0.2, 'chrysanthemum', palettes.gold); addCombo(); }, 1200);
+setTimeout(() => { launchRocket(W*0.5, H*0.3, 'willow', palettes.gold); addCombo(); }, 2000);
+</script>
+</body>
+</html>
